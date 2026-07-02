@@ -1,13 +1,11 @@
 "use client";
 
-import { FormEvent, useEffect, useState } from "react";
+import { FormEvent, useEffect, useRef, useState } from "react";
 import {
   CalendarDays,
   ChevronDown,
   CheckCircle2,
   FileText,
-  Mail,
-  Phone,
   UserRound,
   X,
 } from "lucide-react";
@@ -39,6 +37,9 @@ export function AppointmentFormPage({ locale }: AppointmentFormPageProps) {
   const [submitted, setSubmitted] = useState(false);
   const [confirmation, setConfirmation] = useState<AppointmentSummary | null>(null);
   const [paymentType, setPaymentType] = useState("");
+  const [gender, setGender] = useState("");
+  const [wasValidated, setWasValidated] = useState(false);
+  const formRef = useRef<HTMLFormElement>(null);
 
   useEffect(() => {
     const frame = window.requestAnimationFrame(() => {
@@ -52,6 +53,10 @@ export function AppointmentFormPage({ locale }: AppointmentFormPageProps) {
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    setWasValidated(true);
+
+    if (!event.currentTarget.checkValidity()) return;
+
     const formData = new FormData(event.currentTarget);
     const lastName = readFormValue(formData, "lastName");
     const firstName = readFormValue(formData, "firstName");
@@ -79,13 +84,10 @@ export function AppointmentFormPage({ locale }: AppointmentFormPageProps) {
         locale={locale}
         alternateHref={`/${chrome.otherLocale}/appointment/online`}
       />
-      <main className="bg-[linear-gradient(180deg,#f6f9fc_0%,#ffffff_34%)]">
-        <section className="mx-auto max-w-[1180px] px-8 pb-20 pt-14 max-sm:px-5 max-sm:pt-9">
+      <main className="mt-[-64px] bg-[linear-gradient(180deg,#eaf5ff_0%,#ffffff_100%)]">
+        <section className="mx-auto max-w-[1180px] px-8 pb-20 pt-28 max-sm:px-5 max-sm:pt-24">
           <div>
-              <p className="text-[13px] font-extrabold uppercase tracking-[0.18em] text-medical-blue">
-                Online Appointment
-              </p>
-              <h1 className="mt-4 text-[42px] font-extrabold leading-tight text-ink max-sm:text-[32px]">
+              <h1 className="text-[42px] font-extrabold leading-tight text-ink max-sm:text-[32px]">
                 {content.onlineMethod.title}
               </h1>
               <p className="mt-5 max-w-[760px] text-[17px] font-semibold leading-[1.8] text-muted max-sm:text-[15px]">
@@ -108,14 +110,22 @@ export function AppointmentFormPage({ locale }: AppointmentFormPageProps) {
             </div>
           ) : null}
 
-          <form onSubmit={handleSubmit} className="mt-10 space-y-7">
+          <form ref={formRef} noValidate onSubmit={handleSubmit} data-validated={wasValidated || undefined} className="group/form mt-10 space-y-7">
             <FormSection title={content.patientSection} icon={<UserRound size={21} />}>
+              {/* Row 1: name fields (left) + gender & age (right) — aligned with 2-col grid below */}
               <div className="grid grid-cols-2 gap-x-9 gap-y-6 max-md:grid-cols-1">
-                <TextField content={content} field="lastName" required />
-                <TextField content={content} field="middleName" />
-                <TextField content={content} field="firstName" required />
-                <SelectField content={content} field="gender" options={content.options.gender} required />
-                <SelectField content={content} field="age" options={createAgeOptions(locale)} required />
+                <div className="grid grid-cols-3 gap-x-4">
+                  <TextField content={content} field="firstName" required />
+                  <TextField content={content} field="middleName" />
+                  <TextField content={content} field="lastName" required />
+                </div>
+                <div className="grid grid-cols-[auto_1fr] items-end gap-x-6">
+                  <GenderRadioField content={content} value={gender} onChange={setGender} />
+                  <SelectField content={content} field="age" options={createAgeOptions(locale)} required />
+                </div>
+              </div>
+              {/* Row 2–4: 2-column pairs */}
+              <div className="mt-6 grid grid-cols-2 gap-x-9 gap-y-6 max-md:grid-cols-1">
                 <SelectField
                   content={content}
                   field="documentType"
@@ -141,38 +151,51 @@ export function AppointmentFormPage({ locale }: AppointmentFormPageProps) {
                   <TextField content={content} field="insuranceNumber" required />
                 )}
                 <SelectField content={content} field="inChina" options={content.options.inChina} required />
-                <TextField content={content} field="phone" type="tel" required />
+                <PhoneField content={content} />
               </div>
 
-              <div className="mt-7 rounded-xl border border-line bg-section/70 p-5">
+              {/* Contact preference */}
+              <div className="mt-7">
                 <fieldset>
                   <legend className="text-[15px] font-extrabold text-ink">
                     <RequiredMark />
                     {content.contactPreference}
                   </legend>
-                  <div className="mt-4 flex flex-wrap gap-3">
-                    <RadioPill
+                  <div className="mt-3 flex items-center gap-6">
+                    <InlineRadio
+                      name="contactPref"
                       active={contactMethod === "email"}
                       label={content.contactOptions.email}
-                      icon={<Mail size={16} />}
                       onChange={() => setContactMethod("email")}
                     />
-                    <RadioPill
+                    <InlineRadio
+                      name="contactPref"
                       active={contactMethod === "phone"}
                       label={content.contactOptions.phone}
-                      icon={<Phone size={16} />}
                       onChange={() => setContactMethod("phone")}
                     />
                   </div>
                 </fieldset>
-                <div className="mt-5 max-w-[420px]">
+              </div>
+
+              {/* Contact field + Captcha row */}
+              <div className="mt-6 grid grid-cols-2 gap-x-9 gap-y-6 max-md:grid-cols-1">
+                {contactMethod === "email" ? (
                   <TextField
                     content={content}
                     field="email"
                     type="email"
-                    required={contactMethod === "email"}
+                    required
                   />
-                </div>
+                ) : (
+                  <PhoneField content={content} fieldName="contactPhone" />
+                )}
+                <CaptchaField locale={locale} />
+              </div>
+
+              {/* Verification code row */}
+              <div className="mt-6 grid grid-cols-2 gap-x-9 gap-y-6 max-md:grid-cols-1">
+                <VerificationCodeField locale={locale} />
               </div>
             </FormSection>
 
@@ -224,10 +247,14 @@ export function AppointmentFormPage({ locale }: AppointmentFormPageProps) {
   );
 }
 
+const CAPTCHA_CODE = "HCK3";
+
 function readFormValue(formData: FormData, key: string) {
   const value = formData.get(key);
   return typeof value === "string" ? value.trim() : "";
 }
+
+/* ───── Confirmation Dialog ───── */
 
 function ConfirmationDialog({
   locale,
@@ -240,95 +267,38 @@ function ConfirmationDialog({
   onCancel: () => void;
   onConfirm: () => void;
 }) {
-  useEffect(() => {
-    if (summary) {
-      document.body.style.overflow = "hidden";
-    } else {
-      document.body.style.overflow = "";
-    }
-    return () => {
-      document.body.style.overflow = "";
-    };
-  }, [summary]);
-
   if (!summary) return null;
 
   const text = locale === "zh"
-    ? {
-        title: "信息确认",
-        name: "姓名",
-        documentNumber: "证件号码",
-        department: "预约科室",
-        doctor: "预约医生",
-        phone: "手机号",
-        cancel: "取消",
-        confirm: "确认提交",
-        close: "关闭信息确认弹窗",
-      }
-    : {
-        title: "Information Confirmation",
-        name: "Name",
-        documentNumber: "ID Number",
-        department: "Department",
-        doctor: "Doctor",
-        phone: "Phone",
-        cancel: "Cancel",
-        confirm: "Confirm",
-        close: "Close confirmation dialog",
-      };
+    ? { title: "信息确认", name: "姓名", documentNumber: "证件号码", department: "预约科室", doctor: "预约医生", phone: "手机号", cancel: "取消", confirm: "确认提交", close: "关闭信息确认弹窗" }
+    : { title: "Information Confirmation", name: "Name", documentNumber: "ID Number", department: "Department", doctor: "Doctor", phone: "Phone", cancel: "Cancel", confirm: "Confirm", close: "Close confirmation dialog" };
 
   return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="appointment-confirmation-title"
-      className="fixed inset-0 z-[80] flex items-center justify-center bg-black/55 px-5 py-8 backdrop-blur-sm"
-    >
+    <div role="dialog" aria-modal="true" aria-labelledby="appointment-confirmation-title" className="fixed inset-0 z-[80] flex items-center justify-center bg-black/55 px-5 py-8 backdrop-blur-sm">
       <div className="w-full max-w-[560px] rounded-2xl bg-white p-7 shadow-[0_28px_70px_rgba(15,23,42,0.28)] max-sm:max-h-[calc(100dvh-48px)] max-sm:overflow-y-auto max-sm:p-6">
-        <div className="flex items-center justify-between gap-4">
-          <h2 id="appointment-confirmation-title" className="text-[26px] font-extrabold text-ink max-sm:text-[22px]">
-            {text.title}
-          </h2>
-          <button
-            type="button"
-            aria-label={text.close}
-            onClick={onCancel}
-            className="flex h-11 w-11 cursor-pointer items-center justify-center rounded-full text-muted transition hover:bg-section hover:text-ink focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-medical-blue/20"
-          >
+        <div className="flex items-start justify-between gap-4">
+          <h2 id="appointment-confirmation-title" className="text-[26px] font-extrabold text-ink max-sm:text-[22px]">{text.title}</h2>
+          <button type="button" aria-label={text.close} onClick={onCancel} className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full text-muted transition hover:bg-section hover:text-ink focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-medical-blue/20">
             <X size={20} />
           </button>
         </div>
-
         <dl className="mt-7 space-y-4 text-[17px] font-semibold max-sm:text-[15px]">
-          <ConfirmationRow label={text.name} value={summary.name} />
-          <ConfirmationRow label={text.documentNumber} value={summary.documentNumber} />
-          <ConfirmationRow label={text.department} value={summary.department} />
-          <ConfirmationRow label={text.doctor} value={summary.doctor} />
-          <ConfirmationRow label={text.phone} value={summary.phone} />
+          <ConfirmRow label={text.name} value={summary.name} />
+          <ConfirmRow label={text.documentNumber} value={summary.documentNumber} />
+          <ConfirmRow label={text.department} value={summary.department} />
+          <ConfirmRow label={text.doctor} value={summary.doctor} />
+          <ConfirmRow label={text.phone} value={summary.phone} />
         </dl>
-
         <div className="mt-8 flex justify-center gap-5 max-sm:gap-3">
-          <button
-            type="button"
-            onClick={onCancel}
-            className="h-11 min-w-[110px] cursor-pointer rounded-md border border-body/60 bg-white px-6 text-[15px] font-extrabold text-body transition hover:border-ink hover:text-ink focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-medical-blue/15"
-          >
-            {text.cancel}
-          </button>
-          <button
-            type="button"
-            onClick={onConfirm}
-            className="h-11 min-w-[120px] cursor-pointer rounded-md bg-medical-blue px-6 text-[15px] font-extrabold text-white shadow-blue-button transition hover:bg-blue-dark focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-medical-blue/20"
-          >
-            {text.confirm}
-          </button>
+          <button type="button" onClick={onCancel} className="h-11 min-w-[110px] cursor-pointer rounded-md border border-body/60 bg-white px-6 text-[15px] font-extrabold text-body transition hover:border-ink hover:text-ink focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-medical-blue/15">{text.cancel}</button>
+          <button type="button" onClick={onConfirm} className="h-11 min-w-[120px] cursor-pointer rounded-md bg-medical-blue px-6 text-[15px] font-extrabold text-white shadow-blue-button transition hover:bg-blue-dark focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-medical-blue/20">{text.confirm}</button>
         </div>
       </div>
     </div>
   );
 }
 
-function ConfirmationRow({ label, value }: { label: string; value: string }) {
+function ConfirmRow({ label, value }: { label: string; value: string }) {
   return (
     <div className="grid grid-cols-[100px_1fr] gap-3 max-sm:grid-cols-[88px_1fr]">
       <dt className="text-body">{label}：</dt>
@@ -337,15 +307,9 @@ function ConfirmationRow({ label, value }: { label: string; value: string }) {
   );
 }
 
-function FormSection({
-  title,
-  icon,
-  children,
-}: {
-  title: string;
-  icon: ReactNode;
-  children: ReactNode;
-}) {
+/* ───── Form Components ───── */
+
+function FormSection({ title, icon, children }: { title: string; icon: ReactNode; children: ReactNode }) {
   return (
     <section className="rounded-2xl border border-line bg-white p-8 shadow-subtle max-sm:p-5">
       <div className="mb-7 flex items-center gap-3">
@@ -360,121 +324,137 @@ function FormSection({
 }
 
 function TextField({
-  content,
-  field,
-  type = "text",
-  value,
-  onValueChange,
-  required = false,
+  content, field, type = "text", value, onValueChange, required = false,
 }: {
-  content: AppointmentContent;
-  field: FieldKey;
-  type?: string;
-  value?: string;
-  onValueChange?: (value: string) => void;
-  required?: boolean;
+  content: AppointmentContent; field: FieldKey; type?: string; value?: string; onValueChange?: (v: string) => void; required?: boolean;
 }) {
   const id = `appointment-${field}`;
-
   return (
     <label htmlFor={id} className="block">
       <FieldLabel content={content} field={field} required={required} />
       <input
-        id={id}
-        name={field}
-        type={type}
-        value={value}
-        onChange={onValueChange ? (event) => onValueChange(event.target.value) : undefined}
-        required={required}
-        placeholder={content.placeholders[field]}
-        className="mt-2 h-12 w-full rounded-lg border border-line bg-white px-4 text-[15px] font-semibold text-ink outline-none transition duration-200 placeholder:text-placeholder hover:border-medical-blue/60 focus:border-medical-blue focus:ring-4 focus:ring-medical-blue/10"
+        id={id} name={field} type={type} value={value}
+        onChange={onValueChange ? (e) => onValueChange(e.target.value) : undefined}
+        required={required} placeholder={content.placeholders[field]}
+        className="mt-2 h-12 w-full rounded-lg border border-line bg-white px-4 text-[15px] font-normal text-ink outline-none transition duration-200 placeholder:text-placeholder hover:border-medical-blue/60 focus:border-medical-blue focus:ring-4 focus:ring-medical-blue/10"
       />
+      {required && <span className="field-error mt-1 hidden text-[12px] text-[#ef4444]">不能为空</span>}
     </label>
   );
 }
 
 function SelectField({
-  content,
-  field,
-  options,
-  value,
-  onValueChange,
-  required = false,
+  content, field, options, value, onValueChange, required = false,
 }: {
-  content: AppointmentContent;
-  field: FieldKey;
-  options: string[];
-  value?: string;
-  onValueChange?: (value: string) => void;
-  required?: boolean;
+  content: AppointmentContent; field: FieldKey; options: string[]; value?: string; onValueChange?: (v: string) => void; required?: boolean;
 }) {
   const id = `appointment-${field}`;
   const normalizedValue = value && options.includes(value) ? value : "";
-
   return (
     <label htmlFor={id} className="block">
       <FieldLabel content={content} field={field} required={required} />
-      <div className="relative mt-2">
+      <div className="field-error-wrapper relative mt-2">
         <select
-          id={id}
-          name={field}
-          required={required}
+          id={id} name={field} required={required}
           value={value === undefined ? undefined : normalizedValue}
           defaultValue={value === undefined ? "" : undefined}
-          onChange={onValueChange ? (event) => onValueChange(event.target.value) : undefined}
-          className="h-12 w-full appearance-none cursor-pointer rounded-lg border border-line bg-white pl-4 pr-14 text-[15px] font-semibold text-ink outline-none transition duration-200 hover:border-medical-blue/60 focus:border-medical-blue focus:ring-4 focus:ring-medical-blue/10"
+          onChange={onValueChange ? (e) => onValueChange(e.target.value) : undefined}
+          className="h-12 w-full appearance-none cursor-pointer rounded-lg border border-line bg-white pl-4 pr-14 text-[15px] font-normal text-ink outline-none transition duration-200 hover:border-medical-blue/60 focus:border-medical-blue focus:ring-4 focus:ring-medical-blue/10"
         >
-          <option value="" disabled>
-            {content.placeholders[field]}
-          </option>
-          {options.map((option) => (
-            <option key={option} value={option}>
-              {option}
-            </option>
-          ))}
+          <option value="" disabled>{content.placeholders[field]}</option>
+          {options.map((o) => <option key={o} value={o}>{o}</option>)}
         </select>
-        <ChevronDown
-          size={20}
-          strokeWidth={2.2}
-          className="pointer-events-none absolute right-5 top-1/2 -translate-y-1/2 text-ink"
-        />
+        <ChevronDown size={20} strokeWidth={2.2} className="pointer-events-none absolute right-5 top-1/2 -translate-y-1/2 text-ink" />
+        {required && <span className="field-error mt-1 hidden text-[12px] text-[#ef4444]">不能为空</span>}
       </div>
     </label>
   );
 }
 
-function TextAreaField({
-  content,
-  field,
-}: {
-  content: AppointmentContent;
-  field: FieldKey;
-}) {
-  const id = `appointment-${field}`;
-
+function GenderRadioField({ content, value, onChange }: { content: AppointmentContent; value: string; onChange: (v: string) => void }) {
   return (
-    <label htmlFor={id} className="block">
-      <FieldLabel content={content} field={field} />
-      <textarea
-        id={id}
-        name={field}
-        rows={4}
-        placeholder={content.placeholders[field]}
-        className="mt-2 w-full resize-y rounded-lg border border-line bg-white px-4 py-3 text-[15px] font-semibold leading-[1.65] text-ink outline-none transition duration-200 placeholder:text-placeholder hover:border-medical-blue/60 focus:border-medical-blue focus:ring-4 focus:ring-medical-blue/10"
-      />
+    <div>
+      <FieldLabel content={content} field="gender" required />
+      <div className="mt-2 flex h-12 items-center gap-5">
+        {content.options.gender.map((opt) => (
+          <InlineRadio key={opt} name="gender" active={value === opt} label={opt} onChange={() => onChange(opt)} />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function PhoneField({ content, fieldName = "phone" }: { content: AppointmentContent; fieldName?: string }) {
+  const field: FieldKey = fieldName === "phone" ? "phone" : "phone";
+  return (
+    <label className="block">
+      <FieldLabel content={content} field={field} required />
+      <div className="mt-2 flex gap-2">
+        <span className="flex h-12 w-16 shrink-0 items-center justify-center rounded-lg border border-line bg-section text-[15px] font-normal text-ink">+86</span>
+        <input name={fieldName} type="tel" required placeholder={content.placeholders.phone} className="h-12 min-w-0 flex-1 rounded-lg border border-line bg-white px-4 text-[15px] font-normal text-ink outline-none transition duration-200 placeholder:text-placeholder hover:border-medical-blue/60 focus:border-medical-blue focus:ring-4 focus:ring-medical-blue/10" />
+        <span className="field-error mt-1 hidden text-[12px] text-[#ef4444]">不能为空</span>
+      </div>
     </label>
   );
 }
 
-function FieldLabel({
-  content,
-  field,
-  required = false,
-}: {
-  content: AppointmentContent;
-  field: FieldKey;
-  required?: boolean;
-}) {
+function CaptchaField({ locale }: { locale: Locale }) {
+  const label = locale === "zh" ? "图形验证码" : "Image Code";
+  const placeholder = locale === "zh" ? "请输入图形验证码" : "Enter image code";
+  return (
+    <div>
+      <span className="text-[15px] font-extrabold text-ink"><RequiredMark />{label}</span>
+      <div className="mt-2 flex gap-3">
+        <input name="captcha" required placeholder={placeholder} className="h-12 min-w-0 flex-1 rounded-lg border border-line bg-white px-4 text-[15px] font-normal text-ink outline-none transition duration-200 placeholder:text-placeholder hover:border-medical-blue/60 focus:border-medical-blue focus:ring-4 focus:ring-medical-blue/10" />
+        <span className="field-error mt-1 hidden text-[12px] text-[#ef4444]">不能为空</span>
+        <div aria-label={`${label}: ${CAPTCHA_CODE}`} className="flex h-12 w-[100px] shrink-0 select-none items-center justify-center overflow-hidden rounded-lg border border-line bg-[linear-gradient(135deg,#d9f4db_0%,#f7fbff_45%,#cfe8ff_100%)] font-mono text-[22px] font-black italic tracking-[0.15em] text-[#5b6f9d]">
+          <span className="-rotate-3">{CAPTCHA_CODE.slice(0, 2)}</span>
+          <span className="rotate-4">{CAPTCHA_CODE.slice(2)}</span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function VerificationCodeField({ locale }: { locale: Locale }) {
+  const label = locale === "zh" ? "验证码" : "Verification Code";
+  const placeholder = locale === "zh" ? "请输入验证码" : "Enter code";
+  const getCodeText = locale === "zh" ? "获取验证码" : "Get Code";
+  return (
+    <div>
+      <span className="text-[15px] font-extrabold text-ink"><RequiredMark />{label}</span>
+      <div className="mt-2 flex items-center gap-4">
+        <input name="smsCode" required placeholder={placeholder} className="h-12 min-w-0 flex-1 rounded-lg border border-line bg-white px-4 text-[15px] font-normal text-ink outline-none transition duration-200 placeholder:text-placeholder hover:border-medical-blue/60 focus:border-medical-blue focus:ring-4 focus:ring-medical-blue/10" />
+        <span className="field-error mt-1 hidden text-[12px] text-[#ef4444]">不能为空</span>
+        <button type="button" className="shrink-0 cursor-pointer text-[15px] font-extrabold text-medical-blue transition hover:text-blue-dark">{getCodeText}</button>
+      </div>
+    </div>
+  );
+}
+
+function InlineRadio({ name, active, label, onChange }: { name: string; active: boolean; label: string; onChange: () => void }) {
+  return (
+    <label className="flex cursor-pointer items-center gap-2 text-[14px] font-semibold text-ink">
+      <span className={`flex h-[18px] w-[18px] items-center justify-center rounded-full border-2 transition ${active ? "border-medical-blue" : "border-[#c0c6ce]"}`}>
+        {active ? <span className="h-2.5 w-2.5 rounded-full bg-medical-blue" /> : null}
+      </span>
+      <input type="radio" name={name} checked={active} onChange={onChange} className="sr-only" />
+      {label}
+    </label>
+  );
+}
+
+function TextAreaField({ content, field }: { content: AppointmentContent; field: FieldKey }) {
+  const id = `appointment-${field}`;
+  return (
+    <label htmlFor={id} className="block">
+      <FieldLabel content={content} field={field} />
+      <textarea id={id} name={field} rows={4} placeholder={content.placeholders[field]} className="mt-2 w-full resize-y rounded-lg border border-line bg-white px-4 py-3 text-[15px] font-normal leading-[1.65] text-ink outline-none transition duration-200 placeholder:text-placeholder hover:border-medical-blue/60 focus:border-medical-blue focus:ring-4 focus:ring-medical-blue/10" />
+    </label>
+  );
+}
+
+function FieldLabel({ content, field, required = false }: { content: AppointmentContent; field: FieldKey; required?: boolean }) {
   return (
     <span className="text-[15px] font-extrabold text-ink">
       {required ? <RequiredMark /> : null}
@@ -487,40 +467,6 @@ function RequiredMark() {
   return <span className="mr-1 text-[#dc2626]">*</span>;
 }
 
-function RadioPill({
-  active,
-  label,
-  icon,
-  onChange,
-}: {
-  active: boolean;
-  label: string;
-  icon: ReactNode;
-  onChange: () => void;
-}) {
-  return (
-    <label
-      className={`flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border px-4 text-[14px] font-extrabold transition duration-200 ${
-        active
-          ? "border-medical-blue bg-soft-blue text-medical-blue"
-          : "border-line bg-white text-body hover:border-medical-blue/60"
-      }`}
-    >
-      <input
-        type="radio"
-        name="contactPreference"
-        checked={active}
-        onChange={onChange}
-        className="sr-only"
-      />
-      {icon}
-      <span>{label}</span>
-    </label>
-  );
-}
-
 function createAgeOptions(locale: Locale) {
-  return Array.from({ length: 101 }, (_, index) =>
-    locale === "zh" ? `${index}岁` : `${index}`
-  );
+  return Array.from({ length: 101 }, (_, index) => locale === "zh" ? `${index}岁` : `${index}`);
 }

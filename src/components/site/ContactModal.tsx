@@ -20,8 +20,10 @@ export function ContactModal({ content, isOpen, onClose }: ContactModalProps) {
     if (!overlayRef.current || !panelRef.current) return;
 
     if (isOpen) {
-      // Prevent body scroll
+      // Prevent body scroll — compensate scrollbar width to avoid layout shift
+      const scrollbarWidth = window.innerWidth - document.documentElement.clientWidth;
       document.body.style.overflow = "hidden";
+      document.body.style.paddingRight = `${scrollbarWidth}px`;
 
       gsap.set(overlayRef.current, { display: "flex" });
       gsap.to(overlayRef.current, {
@@ -61,6 +63,7 @@ export function ContactModal({ content, isOpen, onClose }: ContactModalProps) {
     } else {
       // Restore body scroll
       document.body.style.overflow = "";
+      document.body.style.paddingRight = "";
 
       gsap.to(panelRef.current, {
         opacity: 0,

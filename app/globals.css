@@ -98,3 +98,26 @@ html.lenis, html.lenis body {
   transform: rotateY(180deg);
 }
 
+/* ───── Form Validation Error States ───── */
+form[data-validated] input:invalid,
+form[data-validated] select:invalid,
+form[data-validated] textarea:invalid {
+  border-color: #ef4444;
+}
+
+form[data-validated] input:invalid:focus,
+form[data-validated] select:invalid:focus,
+form[data-validated] textarea:invalid:focus {
+  border-color: #ef4444;
+  --tw-ring-color: rgba(239, 68, 68, 0.12);
+}
+
+form[data-validated] input:invalid ~ .field-error,
+form[data-validated] select:invalid ~ .field-error {
+  display: block;
+}
+
+form[data-validated] .field-error-wrapper:has(:invalid) .field-error {
+  display: block;
+}
+
