@@ -1,0 +1,100 @@
+@import "tailwindcss";
+
+@theme {
+  --color-medical-blue: #2491f2;
+  --color-blue-dark: #096dcc;
+  --color-soft-blue: #eaf5ff;
+  --color-ink: #20242a;
+  --color-body: #596371;
+  --color-muted: #7a8493;
+  --color-placeholder: #9aa5b3;
+  --color-line: #dfe6ef;
+  --color-section: #f6f9fc;
+  --shadow-blue-button: 0 10px 18px rgba(36, 145, 242, 0.28);
+  --shadow-subtle: 0 8px 24px rgba(16, 24, 40, 0.08);
+  --shadow-card: 0 14px 28px rgba(16, 24, 40, 0.16);
+  --shadow-news: 0 28px 52px rgba(16, 24, 40, 0.16);
+  --font-sans: Inter, "PingFang SC", "Microsoft YaHei", Arial, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  background: #ffffff;
+  font-family: var(--font-sans);
+  letter-spacing: 0;
+}
+
+a {
+  text-decoration: none;
+}
+
+button,
+input {
+  font: inherit;
+}
+
+.blue-logo {
+  filter: brightness(0) saturate(100%) invert(36%) sepia(92%) saturate(2161%)
+    hue-rotate(194deg) brightness(101%) contrast(91%);
+}
+
+.blue-logo-seal {
+  filter: brightness(0) saturate(100%) invert(36%) sepia(92%) saturate(2161%)
+    hue-rotate(194deg) brightness(101%) contrast(91%);
+  object-fit: none;
+  object-position: left center;
+}
+
+/* Lenis Smooth Scroll Recommended Styles */
+html.lenis, html.lenis body {
+  height: auto;
+}
+
+.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+
+.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+
+.lenis-stopped {
+  overflow: hidden;
+}
+
+.lenis-scrolling iframe {
+  pointer-events: none;
+}
+
+/* Page load & scroll animation helper classes */
+.reveal-item,
+.scroll-reveal {
+  will-change: transform, opacity;
+}
+
+/* 3D Flip Utilities */
+.perspective-1000 {
+  perspective: 1000px;
+}
+
+.preserve-3d {
+  transform-style: preserve-3d;
+}
+
+.backface-hidden {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.rotate-y-180 {
+  transform: rotateY(180deg);
+}
+
