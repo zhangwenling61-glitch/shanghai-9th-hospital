@@ -79,7 +79,7 @@ export function GsapButton({
 
   const onEnter = () => {
     const surface = surfaceRef.current;
-    const motion = buttonMotion[variant];
+    const motion = buttonMotion[variant] || buttonMotion.primary;
 
     // Snappy scale and lift on the wrapper
     gsap.to(wrapperRef.current, {

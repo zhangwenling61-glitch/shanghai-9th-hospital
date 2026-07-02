@@ -279,7 +279,19 @@ export function SiteHeader({
               <span>{content.searchPlaceholder}</span>
             </Link>
 
-            <div className="hidden sm:block">
+            <div className="hidden items-center gap-2.5 sm:flex">
+              <GsapButton variant="outline">
+                <button
+                  onClick={() => setIsContactOpen(true)}
+                  className={`flex h-9 items-center rounded-md border px-4 text-[12px] font-bold leading-none transition-colors cursor-pointer ${
+                    textMode === "white"
+                      ? "border-white/40 bg-transparent text-white hover:bg-white/15"
+                      : "border-line bg-transparent text-ink hover:border-medical-blue hover:text-medical-blue"
+                  }`}
+                >
+                  {content.contact}
+                </button>
+              </GsapButton>
               <GsapButton variant="primary">
                 <Link
                   href={`/${locale}/appointment`}
