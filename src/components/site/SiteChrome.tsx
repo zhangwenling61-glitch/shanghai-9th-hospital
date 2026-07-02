@@ -284,7 +284,7 @@ export function SiteHeader({
                 <button
                   onClick={() => setIsContactOpen(true)}
                   style={{ fontSize: "12px" }}
-                  className={`flex h-9 items-center justify-center rounded-md border px-4 font-bold leading-none transition-colors cursor-pointer ${
+                  className={`flex h-9 items-center justify-center rounded-md border px-4 font-bold leading-none cursor-pointer ${
                     textMode === "white"
                       ? "border-white/40 bg-transparent text-white hover:bg-white/15"
                       : "border-line bg-transparent text-ink hover:border-medical-blue hover:text-medical-blue"
@@ -297,7 +297,7 @@ export function SiteHeader({
                 <Link
                   href={`/${locale}/appointment`}
                   style={{ fontSize: "12px" }}
-                  className={`flex h-9 items-center justify-center rounded-md border border-transparent px-4 font-bold leading-none shadow-sm transition-colors ${
+                  className={`flex h-9 items-center justify-center rounded-md border border-transparent px-4 font-bold leading-none shadow-sm ${
                     textMode === "white"
                       ? "bg-white text-[#2491f2] hover:bg-white/90"
                       : "bg-medical-blue text-white shadow-blue-button hover:bg-blue-dark"
