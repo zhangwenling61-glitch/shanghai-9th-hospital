@@ -216,11 +216,7 @@ export function SiteHeader({
                           : "pointer-events-none -translate-y-1 opacity-0"
                       }`}
                     >
-                      <div className={`mt-0 min-w-[160px] overflow-hidden rounded-lg border shadow-lg ${
-                        textMode === "white"
-                          ? "border-white/15 bg-[#2491f2]/80 backdrop-blur-xl"
-                          : "border-line/45 bg-white/80 backdrop-blur-xl"
-                      }`}>
+                      <div className="mt-0 min-w-[160px] overflow-hidden rounded-xl border border-white/75 bg-white/80 backdrop-blur-xl shadow-[0_8px_32px_rgba(0,0,0,0.04)]">
                         {item.children!.map((child) => {
                           const cleanPath = pathname?.replace(/\/$/, "");
                           const cleanChildHref = child.href.split('#')[0].replace(/\/$/, "");
@@ -230,13 +226,9 @@ export function SiteHeader({
                               key={child.label}
                               href={child.href}
                               className={`block px-5 py-3.5 text-[13px] font-semibold transition-colors duration-150 first:pt-4 last:pb-4 ${
-                                textMode === "white"
-                                  ? childActive
-                                    ? "bg-white/15 text-white"
-                                    : "text-white/80 hover:bg-white/10 hover:text-white"
-                                  : childActive
-                                    ? "bg-soft-blue text-medical-blue"
-                                    : "text-body hover:bg-section hover:text-medical-blue"
+                                childActive
+                                  ? "bg-blue-50/50 text-medical-blue"
+                                  : "text-slate-700 hover:bg-slate-50/60 hover:text-medical-blue"
                               }`}
                             >
                               {child.label}
