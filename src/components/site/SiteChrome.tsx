@@ -283,7 +283,7 @@ export function SiteHeader({
               <GsapButton variant="outline">
                 <button
                   onClick={() => setIsContactOpen(true)}
-                  className={`flex h-9 items-center rounded-md border px-4 text-[12px] font-bold leading-none transition-colors cursor-pointer ${
+                  className={`flex h-9 items-center justify-center rounded-md border px-4 text-[12px] font-bold leading-none transition-colors cursor-pointer ${
                     textMode === "white"
                       ? "border-white/40 bg-transparent text-white hover:bg-white/15"
                       : "border-line bg-transparent text-ink hover:border-medical-blue hover:text-medical-blue"
@@ -295,7 +295,7 @@ export function SiteHeader({
               <GsapButton variant="primary">
                 <Link
                   href={`/${locale}/appointment`}
-                  className={`flex h-9 items-center rounded-md px-4 text-[12px] font-bold shadow-sm transition-colors ${
+                  className={`flex h-9 items-center justify-center rounded-md border border-transparent px-4 text-[12px] font-bold leading-none shadow-sm transition-colors ${
                     textMode === "white"
                       ? "bg-white text-[#2491f2] hover:bg-white/90"
                       : "bg-medical-blue text-white shadow-blue-button hover:bg-blue-dark"
