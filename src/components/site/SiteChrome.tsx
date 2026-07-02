@@ -33,9 +33,9 @@ function getIconComponent(label: string, locale: Locale) {
   
   // Chinese mappings
   if (cleanLabel === "首页") return Home;
-  if (cleanLabel === "关于国际医疗部") return Info;
-  if (cleanLabel === "特色专业") return Award;
-  if (cleanLabel === "医生团队") return Users;
+  if (cleanLabel === "关于国际医疗部" || cleanLabel === "关于我们") return Info;
+  if (cleanLabel === "特色专业" || cleanLabel === "专业特色") return Award;
+  if (cleanLabel === "医生团队" || cleanLabel === "专家团队") return Users;
   if (cleanLabel === "就医服务") return HeartHandshake;
   if (cleanLabel === "健康资讯") return Newspaper;
   if (cleanLabel === "联系我们") return PhoneCall;
@@ -62,6 +62,7 @@ function getIconComponent(label: string, locale: Locale) {
   
   return FileText; // fallback
 }
+
 
 export function SiteHeader({
   content,

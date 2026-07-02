@@ -88,29 +88,27 @@ export type HomeContent = {
 const nav = {
   zh: [
     { label: "首页", href: "/zh" },
-    { label: "关于国际医疗部", href: "/zh/about" },
-    { label: "特色专业", href: "/zh/specialties" },
-    { label: "医生团队", href: "/zh/experts" },
+    { label: "专业特色", href: "/zh/specialties" },
+    { label: "专家团队", href: "/zh/experts" },
     { label: "就医服务", href: "/zh/services", hasDropdown: true, children: [
       { label: "预约门诊", href: "/zh/appointment" },
       { label: "商保服务", href: "/zh/insurance" },
       { label: "支付介绍", href: "/zh/insurance/payment" }
     ] },
     { label: "健康资讯", href: "/zh/health-info" },
-    { label: "联系我们", href: "/zh/contact" },
+    { label: "关于我们", href: "/zh/about" },
   ],
   en: [
     { label: "Home", href: "/en" },
-    { label: "About IMC", href: "/en/about" },
-    { label: "Specialties", href: "/en/specialties" },
-    { label: "Doctors", href: "/en/experts" },
+    { label: "Specialty Features", href: "/en/specialties" },
+    { label: "Expert Team", href: "/en/experts" },
     { label: "Services", href: "/en/services", hasDropdown: true, children: [
       { label: "Appointments", href: "/en/appointment" },
       { label: "Insurance", href: "/en/insurance" },
       { label: "Payment Guide", href: "/en/insurance/payment" }
     ] },
     { label: "Health Info", href: "/en/health-info" },
-    { label: "Contact Us", href: "/en/contact" },
+    { label: "About Us", href: "/en/about" },
   ],
 };
 
