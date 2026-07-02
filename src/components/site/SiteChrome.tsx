@@ -207,13 +207,12 @@ export function SiteHeader({
                     )}
                   </GsapNavLink>
 
-                  {/* Dropdown Panel */}
                   {hasChildren && (
                     <div
-                      className={`absolute left-1/2 top-full z-50 -translate-x-1/2 pt-0 transition-all duration-200 ${
+                      className={`absolute left-1/2 top-full z-50 -translate-x-1/2 pt-0 transition-all ${
                         openDropdown === index
-                          ? "pointer-events-auto translate-y-0 opacity-100"
-                          : "pointer-events-none -translate-y-1 opacity-0"
+                          ? "pointer-events-auto translate-y-0 opacity-100 duration-150 ease-out"
+                          : "pointer-events-none -translate-y-1 opacity-0 duration-100 ease-in"
                       }`}
                     >
                       <div className="mt-0 min-w-[160px] overflow-hidden rounded-xl border border-white/75 bg-white/80 backdrop-blur-xl shadow-[0_8px_32px_rgba(0,0,0,0.04)]">
@@ -225,7 +224,7 @@ export function SiteHeader({
                             <Link
                               key={child.label}
                               href={child.href}
-                              className={`block px-5 py-3.5 text-[13px] font-semibold transition-colors duration-150 first:pt-4 last:pb-4 ${
+                              className={`block px-5 py-3.5 text-[13px] font-semibold transition-colors duration-100 ease-out first:pt-4 last:pb-4 ${
                                 childActive
                                   ? "bg-blue-50/50 text-medical-blue"
                                   : "text-slate-700 hover:bg-slate-50/60 hover:text-medical-blue"
